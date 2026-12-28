@@ -1,0 +1,232 @@
+
+
+!------------------------------
+!====Sw1====
+ena
+conf t
+hostname Sw1
+no ip domain-lookup
+
+!----- Apagar puertos
+int range fa0/1-24
+shutdown
+exit
+
+int range gi0/1-2
+shutdown
+exit
+
+!---- Contrasena en EXEC
+enable secret clase
+
+!--- Conexion Consola
+line console 0
+password cisco
+login
+exit
+
+!--- Conexion vty
+line vty 0 15
+password cisco
+login
+exit
+
+
+!----- Creacion VLAN
+vlan 10
+name faculty/staff
+exit
+
+vlan 20 
+name students
+exit
+
+vlan 30
+name guest
+exit
+
+vlan 99
+name management
+exit
+
+!---- vlan admin
+int vlan 99
+ip add 172.17.99.11 255.255.255.0
+no shut
+exit
+
+!---- Enlaces Troncales
+int range fa0/1-5
+switchport mode trunk
+switchport trunk native vlan 99
+no shut 
+exit
+
+
+
+!------------------------------
+!====Sw2====
+ena
+conf t
+hostname Sw2
+no ip domain-lookup
+
+!----- Apagar puertos
+int range fa0/1-24
+shutdown
+exit
+
+!-- Switch 2950-24 no tiene gi
+int range gi0/1-2
+shutdown
+exit
+
+!---- Contrasena en EXEC
+enable secret clase
+
+!--- Conexion Consola
+line console 0
+password cisco
+login
+exit
+
+!--- Conexion vty
+line vty 0 15
+password cisco
+login
+exit
+
+!--- Habilitar puertos
+int range fa0/6, fa0/11, fa0/18
+switchport mode access 
+no shut
+exit
+
+!----- Creacion VLAN
+vlan 10
+name faculty/staff
+exit
+
+vlan 20 
+name students
+exit
+
+vlan 30
+name guest
+exit
+
+vlan 99
+name management
+exit
+
+!---- Asignacion puertos vlan
+int range fa0/6-10
+switchport access vlan 30
+exit
+
+int range fa0/11-17
+switchport access vlan 10
+exit
+
+int range fa0/18-24
+switchport access vlan 20
+exit
+
+!---- vlan admin
+int vlan 99
+ip add 172.17.99.12 255.255.255.0
+no shut
+exit
+
+!---- Enlaces Troncales
+int range fa0/1-5
+switchport mode trunk
+switchport trunk native vlan 99
+no shut 
+exit
+
+
+!------------------------------
+!====Sw3====
+ena
+conf t
+hostname Sw3
+no ip domain-lookup
+
+!----- Apagar puertos
+int range fa0/1-24
+shutdown
+exit
+
+int range gi0/1-2
+shutdown
+exit
+
+!---- Contrasena en EXEC
+enable secret clase
+
+!--- Conexion Consola
+line console 0
+password cisco
+login
+exit
+
+!--- Conexion vty
+line vty 0 15
+password cisco
+login
+exit
+
+!--- Habilitar puertos
+int range fa0/6, fa0/11, fa0/18
+switchport mode access 
+no shut
+exit
+
+
+!----- Creacion VLAN
+vlan 10
+name faculty/staff
+exit
+
+vlan 20 
+name students
+exit
+
+vlan 30
+name guest
+exit
+
+vlan 99
+name management
+exit
+
+!---- Asignacion puertos vlan
+int range fa0/6-10
+switchport access vlan 30
+exit
+
+int range fa0/11-17
+switchport access vlan 10
+exit
+
+int range fa0/18-24
+switchport access vlan 20
+exit
+
+!---- vlan admin
+int vlan 99
+ip add 172.17.99.13 255.255.255.0
+no shut
+exit
+
+!---- Enlaces Troncales
+int range fa0/1-5
+switchport mode trunk
+switchport trunk native vlan 99
+no shut 
+exit
+
+
+
+

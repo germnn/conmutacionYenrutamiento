@@ -1,0 +1,172 @@
+
+!-------------------
+!-------R1
+ena
+conf t
+hostname R1
+no ip domain-lookup
+
+!------
+enable secret class
+
+line console 0
+password cisco
+logging synchronous
+login
+exit
+
+line vty 0 15 
+password cisco
+logging synchronous
+login
+exit
+
+
+!---- Loopback
+int lo0
+ip add 209.165.200.225 255.255.255.224
+exit
+
+!---- Subinterfaces para Router on a stick
+int g0/1.1
+encapsulation dot1Q 1
+ip add 192.168.1.1 255.255.255.0
+exit
+
+int g0/1.10
+encapsulation dot1Q 10
+ip add 192.168.10.1 255.255.255.0
+exit
+
+int g0/1.20
+encapsulation dot1Q 20
+ip add 192.168.20.1 255.255.255.0
+exit
+
+!---Encender interfaz principal
+int g0/1
+no shutdown
+exit
+
+!--------------------
+!--------S1
+ena
+conf t
+hostname S1
+no ip domain-lookup
+
+!--- Apagar puertos
+int range fa0/1-24
+shutdown
+exit
+
+int range gi0/1-2
+shutdown 
+exit
+
+!----
+enable secret class
+
+line console 0
+password cisco
+logging synchronous
+login
+exit
+
+line vty 0 15 
+password cisco
+logging synchronous
+login
+exit
+
+
+!--- Crear Vlan
+vlan 10
+name Estudiantes
+exit
+
+vlan 20
+name CuerpoDocente
+exit
+
+!----- Vlan Admin
+int vlan 1
+ip add 192.168.1.11 255.255.255.0
+no shut
+exit
+
+ip default-gateway 192.168.1.1
+
+!--- Enlaces troncales (S2 y R1)
+int range fa0/1, fa0/5
+switchport mode trunk
+no shut
+exit
+
+!--- Puerto Acceso a PC
+int fa0/6
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+!--------------------
+!--------S2
+ena
+conf t
+hostname S2
+no ip domain-lookup
+
+!--- Apagar puertos
+int range fa0/1-24
+shutdown
+exit
+
+int range gi0/1-2
+shutdown 
+exit
+
+!-----
+enable secret class
+
+line console 0
+password cisco
+logging synchronous
+login
+exit
+
+line vty 0 15 
+password cisco
+logging synchronous
+login
+exit
+
+!--- Crear Vlan
+vlan 10
+name Estudiantes
+exit
+
+vlan 20
+name CuerpoDocente
+exit
+
+!--- Vlan Admin
+int vlan 1
+ip add 192.168.1.12 255.255.255.0
+no shut
+exit
+
+ip default-gateway 192.168.1.1
+
+!---- Enlace troncal a S1
+int fa0/1
+switchport mode trunk
+no shutdown
+exit
+
+!---- Puerto acceso a PC
+int fa0/18
+switchport mode access
+switchport access vlan 20
+no shut
+exit

@@ -1,0 +1,128 @@
+!-----------------
+!-------Rstick
+ena
+conf t
+hostname Rstick
+no ip domain-lookup
+
+int se0/3/0
+description Enlace a R2
+ip add 200.33.16.1 255.255.255.252
+clock rate 128000
+no shut
+exit
+
+
+!---- Crear subInterfaces
+int g0/0.10
+encapsulation dot1Q 10
+ip add 181.181.10.1 255.255.255.0
+exit
+
+int g0/0.20 
+encapsulation dot1Q 20
+ip add 181.181.20.1 255.255.255.0
+exit
+
+int g0/0
+no shut
+exit
+
+!---- Red local DHCP
+int g0/1
+description Enlace a Sw2
+ip add 10.0.0.1 255.0.0.0
+no shut
+exit
+
+!---- Enrutamiento Dinamico v4 (RIPv2)
+router rip
+version 2
+no auto-summary
+network 10.0.0.0
+network 200.33.16.0
+network 181.181.10.0
+network 181.181.20.0
+exit
+
+!-----------------
+!-------R2
+ena
+conf t
+hostname R2
+no ip domain-lookup
+
+int se0/3/0
+description Enlace a Rstick
+ip add 200.33.16.2 255.255.255.252
+clock rate 128000
+no shut
+exit
+
+int lo0 
+ip add 200.33.16.5 255.255.255.252
+exit
+
+!--- Enrutamiento Dinamico v4 (RIPv2)
+router rip
+version 2
+no auto-summary
+network 200.33.16.0
+exit
+
+!-----------------
+!-------Sw1
+ena
+conf t
+hostname Sw1
+no ip domain-lookup
+
+!---Crear vlans
+vlan 10
+name USUARIOS
+exit
+
+vlan 20
+name ADMIN
+exit
+
+
+!--- Asignacion VLAN a puertos
+int range fa0/2-12
+switchport mode access
+switchport access vlan 20
+no shut
+exit
+
+int range fa0/13-24
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+!---- Enlace troncal a Rstick
+int fa0/1
+description Enlace a Rstick
+switchport mode trunk
+!- Switch 2950-24 no soporta ese comando
+!- switchport trunk encapsulation dot1q
+!--- solo soporta 802.1q
+switchport trunk allowed vlan 10-20
+no shutdown
+exit
+
+
+
+!-----------------
+!-------Sw2
+ena
+conf t
+hostname Sw2
+no ip domain-lookup
+
+int vlan 1
+ip add 10.0.0.2 255.0.0.0
+no shut
+exit
+
+ip default-gateway 10.0.0.1
