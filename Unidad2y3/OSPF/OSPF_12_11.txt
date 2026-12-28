@@ -51,7 +51,6 @@ passive-interface g0/0
 network 192.168.1.0 0.0.0.255 area 0
 network 11.0.0.0 0.255.255.255 area 0
 network 200.33.16.0 0.0.0.255 area 0
-no auto-summary
 exit
 
 
@@ -82,6 +81,7 @@ ipv6 unicast-routing
 !===Enrutamiendo Dinamico v6=== 
 ipv6 router ospf 2
 router-id 2.2.2.2
+default-information originate
 redistribute static
 exit
 
@@ -132,7 +132,6 @@ network 192.168.3.0 0.0.0.255 area 0
 network 200.33.18.0 0.0.0.127 area 0
 default-information originate
 redistribute static
-no auto-summary
 exit
 
 
@@ -232,13 +231,6 @@ no ip domain-lookup
 banner motd #SOlo personal autorizado#
 ipv6 unicast-routing
 
-!===Enrutamiendo Dinamico v6=== 
-ipv6 router ospf 2
-router-id 4.4.4.4
-passive-interface g0/1
-exit
-
-
 !===Interfaces===
 
 int g0/0
@@ -261,15 +253,6 @@ ipv6 nd managed-config-flag
 no shut
 exit
 
-!===Enrutamiento Dinamico v4===
-router ospf 2
-router-id 4.4.4.4
-network 192.168.3.0 0.0.0.255 area 0
-network 12.0.0.0 0.255.255.255 area 0
-passive-interface g0/1
-no auto-summary
-exit
-
 !===DHCP===
 ip dhcp excluded-address 12.0.0.1 12.0.0.2
 ip dhcp excluded-address 12.255.255.254 
@@ -284,6 +267,9 @@ dns-server 12::254
 domain-name cisco.com
 exit
 
+!----------Enrutamiento Estatico
+ip route 0.0.0.0 0.0.0.0 192.168.3.1
+ipv6 route ::/0 192:3::1
 
 !---------------------------------- Switches
 !===R1===

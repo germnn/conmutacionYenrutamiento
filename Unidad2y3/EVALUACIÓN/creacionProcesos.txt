@@ -1,0 +1,83 @@
+---- EIGRP
+- IPV6
+ipv6 router eigrp <sistemaAutonomoV6>
+eigrp router-id <idrouter>
+no shutdown
+exit
+
+- IPV4
+router eigrp <sistemaAutonomoV4>
+eigrp router-id <idrouter>
+network <idRed_conectada> <wildCard>
+no auto-summary
+exit
+
+- Metrica
+metric 10000 100 255 1 1500 
+10000 100 255 1 1500
+256 10000 255 1 1500
+
+- Activar protocolo en interfaz
+ipv6 eigrp <sistemaAutonomo v6>
+
+
+
+---- RIP
+- IPV6 
+ipv6 router rip RIPNG_<nombre>
+exit
+
+- IPV4
+router rip
+version 2
+network <idRed_conectada>
+no auto-summary
+exit
+
+- Metrica
+metric 3
+
+- Activar protocolo en interfaz
+ipv6 rip RIPNG_<nombre> enable
+
+
+
+---- OSPF
+mismo idProceso: v4 y v6
+- IPV6 
+ipv6 router ospf <idProceso>
+router-id <idRouter>
+exit
+
+router ospf <idProceso>
+router-id <idRouter>
+network <idRed_conectada> <wildcard> area <idArea>
+exit
+
+- metrica
+v4
+metric 200 subnets
+
+v6 
+metric 200
+
+- activar protocolo en interfaz
+ipv6 ospf <idProceso> area <idArea>
+
+
+
+---------- Estática ( v4 y v6)
+- Ruta estática normal:
+  * EIGRP: redistribute static
+  * RIP:   redistribute static
+  * OSPF:  redistribute static subnets   (en v6 solo: redistribute static)
+
+- Ruta estática por defecto (0.0.0.0/0 o ::/0):
+  * EIGRP: redistribute static
+  * RIP:   default-information originate
+  * OSPF:  default-information originate
+
+
+
+
+

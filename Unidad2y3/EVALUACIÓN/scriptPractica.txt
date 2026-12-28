@@ -1,0 +1,498 @@
+
+
+!=========================
+!---------EXT3
+ena
+conf t
+hostname EXT3
+no ip domain lookup
+banner motd #Solo personal autorizado#
+ipv6 unicast-routing
+
+int se0/2/0
+description Enlace Ext3 a Central
+ip add 192.168.1.10 255.255.255.252
+ipv6 add C3::10/64
+ipv6 add FE80::3 link-local
+clock rate 128000
+no shutdown 
+exit
+
+int lo1
+description Loopback_Ext3
+ip add 172.16.0.1 255.255.255.0
+ipv6 add E3::1/64
+ipv6 add FE80::3 link-local
+exit
+
+ip route 0.0.0.0 0.0.0.0 192.168.1.9
+ipv6 route ::/0 C3::9
+
+
+
+!=========================
+!---------REGION1
+ena 
+conf t
+hostname REGION1
+no ip domain lookup
+banner motd #Solo personal autorizado#
+ipv6 unicast-routing
+
+!====== Enrutamiento Dinamico V6 (EIGRP)
+ipv6 router eigrp 20
+eigrp router-id 1.1.1.1
+no shutdown
+exit
+
+!====== Interfaces
+int se0/2/1
+description Enlace Region1 a Central
+ip add 192.168.1.2 255.255.255.252
+ipv6 add C1::2/64
+ipv6 add FE80::1 link-local
+ipv6 eigrp 20
+clock rate 128000
+no shut
+exit
+
+int lo1
+ip add 172.16.1.1 255.255.255.0
+ipv6 add A1::1/64
+ipv6 add FE80::1 link-local
+ipv6 eigrp 20
+exit
+
+
+!====== Enrutamiento Dinamico V4 (EIGRP)
+router eigrp 10
+eigrp router-id 1.1.1.1
+network 192.168.1.0 0.0.0.3
+network 172.16.1.0 0.0.0.255
+no auto-summary
+exit
+
+
+!=========================
+!---------REGION2
+ena
+conf t
+hostname REGION2
+no ip domain-lookup
+banner motd #Solo personal autorizado#
+ipv6 unicast-routing
+
+!========== Enrutamiento Dinamico v6 (EIGRP)
+ipv6 router eigrp 20
+eigrp router-id 2.2.2.2
+no shutdown
+exit
+
+!====== Interfaces
+int se0/3/0
+ip add 192.168.1.6 255.255.255.252
+ipv6 add C2::6/64
+ipv6 add FE80::2 link-local
+ipv6 eigrp 20
+clock rate 128000
+no shut
+exit
+
+int lo1
+ip add 172.16.2.1 255.255.255.0
+ipv6 add A2::1/64
+ipv6 add FE80::2 link-local
+ipv6 eigrp 20
+exit
+
+!====== Enrutamiento Dinamico v4 (EIGRP)
+router eigrp 10
+eigrp router-id 2.2.2.2
+network 192.168.1.4 0.0.0.3
+network 172.16.2.0 0.0.0.255
+no auto-summary
+exit
+
+
+!=========================
+!---------EXT6
+ena
+conf t
+hostname EXT6
+no ip domain-lookup
+banner motd #Solo personal autorizado#
+ipv6 unicast-routing
+
+!======== Enrutamiento Dinamico v6 (OSPF)
+ipv6 router ospf 2
+router-id 6.6.6.6
+exit
+
+!======== Interfaces
+int se0/1/0
+description Enlace Ext6 a Central
+ip add 192.168.1.18 255.255.255.252
+ipv6 add C5::18/64
+ipv6 add FE80::6 link-local
+ipv6 ospf 2 area 0
+clock rate 128000
+no shutdown
+exit
+
+int lo1 
+ip add 172.16.3.1 255.255.255.0
+ipv6 add A3::1/64
+ipv6 add FE80::6 link-local
+ipv6 ospf 2 area 0
+exit
+
+!====== Enrutamiento Dinamico v4 (OSPF)
+router ospf 2
+router-id 6.6.6.6
+network 192.168.1.16 0.0.0.3 area 0
+network 172.16.3.0 0.0.0.255 area 0
+exit
+
+!=========================
+!---------EXT4
+ena
+conf t
+hostname EXT4
+no ip domain-lookup
+banner motd #Solo personal autorizado#
+ipv6 unicast-routing
+
+!======= Enrutamiento Dinamico v6 (RIPng)
+ipv6 router rip RIPNG_ext4
+!passive-interface fa0/0
+!passive-interface fa0/1
+exit
+
+!====== Interfaces
+int se0/3/1
+description Enlace EXT4 a Central
+ip add 192.168.1.14 255.255.255.252
+ipv6 add C4::14/64 
+ipv6 add FE80::4 link-local
+ipv6 rip RIPNG_ext4 enable
+clock rate 128000
+no shut
+exit
+
+int fa0/0
+description Enlace a Lan1
+ip add 200.33.15.1 255.255.255.0
+ipv6 add E4::1/64
+ipv6 add FE80::4 link-local
+ipv6 rip RIPNG_ext4 enable
+ipv6 nd managed-config-flag
+ipv6 dhcp server DHCPV6-LAN1
+no shut
+exit
+
+int fa0/1
+description Enlace a Lan2
+ip add 10.0.0.1 255.255.255.0
+ipv6 add E41::1/64
+ipv6 add FE80::4 link-local
+ipv6 rip RIPNG_ext4 enable 
+ipv6 nd managed-config-flag
+ipv6 dhcp server DHCPV6-LAN2
+no shut
+exit
+
+!========== Enrutamiento Dinamico v4 (RIPv2)
+router rip
+version 2
+network 192.168.1.12 
+network 10.0.0.0
+network 200.33.15.0
+no auto-summary
+exit
+
+
+!========== DHCP
+!- LAN1
+ip dhcp excluded-address 200.33.15.1 200.33.15.2
+ip dhcp pool DHCP-POOL-LAN1
+network 200.33.15.0 255.255.255.0
+default-router 200.33.15.1
+exit
+
+ipv6 dhcp pool DHCPV6-LAN1
+address prefix E4::/64
+dns-server E4::1
+domain-name cisco.com
+exit
+
+!- LAN 2
+ip dhcp excluded-address 10.0.0.1 10.0.0.2
+ip dhcp pool DHCP-POOL-LAN2
+network 10.0.0.0 255.255.255.0
+default-router 10.0.0.1
+exit
+
+ipv6 dhcp pool DHCPV6-LAN2
+address prefix E41::/64
+dns-server E41::1
+domain-name cisco.com
+exit
+
+
+
+!=========================
+!---------Central
+ena
+conf t
+hostname CENTRAL
+no ip domain-lookup
+banner motd #Solo personal autorizado#
+ipv6 unicast-routing
+
+!==== Enrutamiento Dinamico v6 (EIGRP, RIP, OSPF)
+!- EIGRP
+ipv6 router eigrp 20
+eigrp router-id 5.5.5.5
+redistribute rip RIPNG_central metric 10000 100 255 1 1500
+redistribute ospf 2 metric 10000 100 255 1 1500
+redistribute static
+!default-information originate
+no shutdown
+exit
+
+!- RIPng
+ipv6 router rip RIPNG_central
+redistribute ospf 2 metric 3
+redistribute eigrp 20 metric 3
+redistribute static
+!default-information originate
+exit
+
+!- OSPF
+ipv6 router ospf 2
+router-id 5.5.5.5
+redistribute rip RIPNG_central metric 200
+redistribute eigrp 20 metric 200
+redistribute static
+!default-information originate
+exit
+
+
+!=========== Interfaces
+int se0/1/0 
+!OSPF
+description Enlace a EXT6
+ip add 192.168.1.17 255.255.255.252
+ipv6 add C5::17/64
+ipv6 add FE80::5 link-local
+ipv6 ospf 2 area 0
+clock rate 128000
+no shut 
+exit
+
+int se0/2/0 
+!Estatica
+description Enlace a EXT3
+ip add 192.168.1.9 255.255.255.252
+ipv6 add C3::9/64
+ipv6 add FE80::5 link-local
+clock rate 128000
+no shut
+exit
+
+int se0/2/1 
+!EIGRP
+description Enlace a REGION1
+ip add 192.168.1.1 255.255.255.252
+ipv6 add C1::1/64
+ipv6 add FE80::5 link-local
+ipv6 eigrp 20
+clock rate 128000
+no shutdown
+exit
+
+int se0/3/0 
+!EIGRP
+description Enlace a REGION2
+ip add 192.168.1.5 255.255.255.252
+ipv6 add C2::5/64
+ipv6 add FE80::5 link-local
+ipv6 eigrp 20
+clock rate 128000
+no shut
+exit
+
+int se0/3/1 
+!RIP
+description Enlace a EXT4
+ip add 192.168.1.13 255.255.255.252
+ipv6 add C4::13/64
+ipv6 add FE80::5 link-local
+ipv6 rip RIPNG_central enable
+clock rate 128000
+no shut
+exit
+
+!======= Enrutamiento Dinamico v4 (EIGRP, RIPv2 y OSPF)
+!- EIGRP
+router eigrp 10
+eigrp router-id 5.5.5.5
+network 192.168.1.0 0.0.0.3
+network 192.168.1.4 0.0.0.3
+redistribute rip metric 10000 100 255 1 1500
+redistribute ospf 2 metric 10000 100 255 1 1500
+redistribute static
+no auto-summary
+exit
+
+!- RIP
+router rip
+version 2
+network 192.168.1.12
+redistribute eigrp 10 metric 3
+redistribute ospf 2 metric 3
+redistribute static
+!default-information originate
+no auto-summary
+exit
+
+!- OSPF
+router ospf 2
+router-id 5.5.5.5
+network 192.168.1.16 0.0.0.3 area 0
+redistribute eigrp 10 metric 200 subnets
+redistribute rip metric 200 subnets
+redistribute static 
+!default-information originate
+!subnets
+exit
+
+!====== Enrutamiento Estatico
+ip route 172.16.0.0 255.255.255.0 192.168.1.10
+ipv6 route E3::/64 C3::10
+
+!===SSH===
+ip domain-name cisco.com
+!===Se recomienda usar 1024
+crypto key generate rsa 
+1024
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 2
+line vty 0 4
+login local
+transport input ssh
+username ADMIN privilege 15 secret cisco111
+username Comun privilege 1 secret cisco222
+
+
+!---------------------------------- Switches
+!===LAN1===
+ena
+conf t
+no ip domain-lookup
+hostname Sw1
+
+int VLAN1
+ip add 200.33.15.2 255.255.255.0
+no shutdown
+ip default-gateway 200.33.15.1
+
+!===LAN2===
+ena
+conf t
+no ip domain-lookup
+hostname Sw1
+
+int VLAN1
+ip add 10.0.0.2 255.255.255.0
+no shutdown
+ip default-gateway 10.0.0.1
+
+
+
+
+-----------------------------------------------------------------------------
+---- EIGRP
+- IPV6
+ipv6 router eigrp <sistemaAutonomoV6>
+eigrp router-id <idrouter>
+no shutdown
+exit
+
+- IPV4
+router eigrp <sistemaAutonomoV4>
+eigrp router-id <idrouter>
+network <idRed_conectada> <wildCard>
+no auto-summary
+exit
+
+- Metrica
+metric 10000 100 255 1 1500 
+10000 100 255 1 1500
+256 10000 255 1 1500
+
+- Activar protocolo en interfaz
+ipv6 eigrp <sistemaAutonomo v6>
+
+
+
+---- RIP
+- IPV6 
+ipv6 router rip RIPNG_<nombre>
+exit
+
+- IPV4
+router rip
+version 2
+network <idRed_conectada>
+no auto-summary
+exit
+
+- Metrica
+metric 3
+
+- Activar protocolo en interfaz
+ipv6 rip RIPNG_<nombre> enable
+
+
+
+---- OSPF
+mismo idProceso: v4 y v6
+- IPV6 
+ipv6 router ospf <idProceso>
+router-id <idRouter>
+exit
+
+router ospf <idProceso>
+router-id <idRouter>
+network <idRed_conectada> <wildcard> area <idArea>
+exit
+
+- metrica
+v4
+metric 200 subnets
+
+v6 
+metric 200
+
+- activar protocolo en interfaz
+ipv6 ospf <idProceso> area <idArea>
+
+
+
+---------- Estática ( v4 y v6)
+- Ruta estática normal:
+  * EIGRP: redistribute static
+  * RIP:   redistribute static
+  * OSPF:  redistribute static subnets   (en v6 solo: redistribute static)
+
+- Ruta estática por defecto (0.0.0.0/0 o ::/0):
+  * EIGRP: redistribute static
+  * RIP:   default-information originate
+  * OSPF:  default-information originate
+
+
+
+
+
